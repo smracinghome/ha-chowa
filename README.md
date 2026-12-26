@@ -1,99 +1,96 @@
 # Chowa Projector (Home Assistant)
 
-Integración para Home Assistant que controla proyectores **Chowa** con Android que corren la app
-[chowa-remote](https://github.com/aguara-guazu/-chowa-p8-virtual-remote): un servidor HTTP local
-(puerto 8765) que inyecta las teclas del control en el receptor IR del propio proyector.
-Probada en un **Chowa B2** (Android 9, `mt5862_bga_1g`, firmware userdebug) con chowa-remote v1.0.0.
+[Español](README.es.md) · English
 
-**Esta integración no incluye ni redistribuye la app**; sólo habla con su API HTTP local.
+Home Assistant integration to control **Chowa** Android projectors running the
+[chowa-remote](https://github.com/aguara-guazu/-chowa-p8-virtual-remote) app: a local HTTP server (port
+8765) that injects the remote's keys into the projector's own IR receiver. Tested on a **Chowa B2**
+(Android 9, `mt5862_bga_1g`, userdebug firmware) with chowa-remote v1.0.0.
 
-## Qué te da
+**This integration does not include or redistribute the app**; it only talks to its local HTTP API.
 
-- Control remoto por Wi‑Fi (sin línea de vista, como sí pasa con el IR): flechas, OK, atrás, home,
-  menú, input, volumen, mute, foco motorizado y teclas multimedia.
-- Estado *encendido/apagado* (la app sólo responde con el proyector despierto).
-- Qué app o pantalla está abierta, y el volumen actual.
-- Volumen ajustable desde un `media_player`.
-- Servicios para escribir texto, abrir apps y abrir pantallas de ajustes del proyector.
+## What you get
 
-## Cómo funciona
+- Wi-Fi remote control (no line of sight, unlike IR): arrows, OK, back, home, menu, input, volume, mute,
+  motorized focus and media keys.
+- On/off state (the app only answers while the projector is awake).
+- Current app / window and volume.
+- Adjustable volume through a `media_player`.
+- Services to send text, launch apps and open projector settings screens.
+
+## How it works
 
 ```
-HA  ──HTTP──►  10.0.30.25:8765  (app chowa-remote, en el proyector)
+HA  ──HTTP──►  10.0.30.25:8765  (chowa-remote app, on the projector)
                        │
-                       └─ adb shell al adbd local (127.0.0.1:5555) ──►  input events EV_KEY
+                       └─ adb shell to the local adbd (127.0.0.1:5555) ──►  input events EV_KEY
 ```
 
-- La integración hace `GET /api/status` cada 20 s (coordinador) y `POST /api/key` etc. cuando usás
-  las entidades o servicios.
-- `binary_sensor` y `media_player` se consideran encendidos si `/api/status` responde con
-  `state == "device"`; si el proyector se apaga, el coordinador da error y las entidades pasan a
-  `unavailable`.
-- Las teclas `focus_up` / `focus_down` usan `/api/focus` (foco motorizado del fabricante); el resto
-  usa `/api/key`.
+- The integration polls `GET /api/status` every 20 s (coordinator) and `POST /api/key` etc. when you use
+  the entities or services.
+- `binary_sensor` and `media_player` are on when `/api/status` answers with `state == "device"`; if the
+  projector powers off the coordinator fails and entities become `unavailable`.
+- `focus_up` / `focus_down` use `/api/focus` (vendor motorized focus); everything else uses `/api/key`.
 
-## Requisitos
+## Requirements
 
-1. Proyector Chowa con Android.
-2. Instalar la app **chowa-remote** en el proyector (ver el repo de la app para el paso a paso):
-   - Descargar el APK del [release](https://github.com/aguara-guazu/-chowa-p8-virtual-remote/releases/latest)
-     y pasarlo a un pendrive.
-   - Instalar *ES File Explorer* desde la App Store del proyector y con él instalar
-     *Activity Launcher* (de F-Droid) y el APK.
-   - Con Activity Launcher: `Settings → About` (tocar "Compilación" 7 veces) y después
+1. Chowa Android projector.
+2. Install the **chowa-remote** app on the projector (see the app repo for the walkthrough):
+   - Download the APK from the [release](https://github.com/aguara-guazu/-chowa-p8-virtual-remote/releases/latest)
+     and copy it to a USB stick.
+   - Install *ES File Explorer* from the projector's App Store and use it to install *Activity Launcher*
+     (from F-Droid) and the APK.
+   - With Activity Launcher: `Settings → About` (tap "Build" 7 times), then
      `Developer options → USB debugging`.
-   - Desde una PC con `adb`: `adb connect <IP>:5555`, `adb root`, y seguir `scripts/setup-projector.sh`
-     del repo de la app (copia `adbwifi.rc` a `/system/etc/init/`, instala la app y apaga el modo USB
-     para que el arranque no rompa el Wi‑Fi en el modelo P8; en el B2 el Wi‑Fi aguanta igual).
-   - Reiniciar el proyector. La app queda en `http://<IP>:8765`.
-3. Home Assistant 2026.6 o superior.
+   - From a PC with `adb`: `adb connect <IP>:5555`, `adb root`, then run `scripts/setup-projector.sh`
+     from the app repo (it copies `adbwifi.rc` to `/system/etc/init/`, installs the app and turns off USB
+     mode so boot does not break Wi-Fi on the P8; the B2 keeps Wi-Fi anyway).
+   - Reboot the projector. The app is at `http://<IP>:8765`.
+3. Home Assistant 2026.6 or newer.
 
-> Nota: el repo de la app **no declara licencia**, así que se usa tal cual desde su release. No la
-> copiamos ni la incluimos acá.
+> Note: the app repo **declares no license**, so it is used as-is from its release. We do not copy or
+> bundle it here.
 
-## Instalación de la integración
+## Installing the integration
 
-### HACS (repositorio personalizado)
-
-1. HACS → Integraciones → ⋮ → *Repositorios personalizados*.
-2. Agregá la URL de este repo, categoría *Integration*.
-3. Buscá **Chowa Projector**, instalá y reiniciá Home Assistant.
+### Marketplace (built-in HACS) / HACS
+1. Settings → Devices & services → **Marketplace** (or HACS) → ⋮ → *Custom repositories*.
+2. Add this repo URL, category *Integration*.
+3. Search **Chowa Projector**, install and restart Home Assistant.
 
 ### Manual
+Copy `custom_components/chowa/` to `/config/custom_components/chowa/` and restart HA.
 
-Copiá `custom_components/chowa/` a `/config/custom_components/chowa/` y reiniciá HA.
+## Configuration
 
-## Configuración
+Settings → Devices & services → *Add integration* → **Chowa Projector**.
 
-Ajustes → Dispositivos y servicios → *Agregar integración* → **Chowa Projector**.
-
-| Campo | Default | Descripción |
+| Field | Default | Description |
 |---|---|---|
-| IP del proyector | `10.0.30.25` | IP del proyector en la LAN |
-| Puerto | `8765` | Puerto del servidor de chowa-remote |
+| Projector IP | `10.0.30.25` | Projector IP on the LAN |
+| Port | `8765` | chowa-remote web server port |
 
-Valida la conexión con `GET /api/status` antes de guardar (si no responde, muestra "No se puede
-conectar"). Todo se maneja desde la UI; no hay YAML. El nombre del dispositivo es *Proyector Chowa*,
-así que los `entity_id` dependen de cómo lo haya renombrado HA (los de abajo son los que toma por
-defecto).
+It validates the connection against `GET /api/status` before saving (shows "Cannot connect" otherwise).
+Everything is UI managed; no YAML. Device name is *Proyector Chowa*, so entity IDs depend on how HA
+names it (the ones below are the defaults).
 
-## Entidades
+## Entities
 
-| Entidad | Tipo | Descripción |
+| Entity | Type | Description |
 |---|---|---|
-| `remote.proyector_chowa_control_remoto` | remote | Teclas del proyector vía `remote.send_command` |
-| `binary_sensor.proyector_chowa_encendido` | binary_sensor (power) | `on` si la app responde |
-| `sensor.proyector_chowa_app` | sensor | App o pantalla actual (atributos `window`, `volume`) |
-| `sensor.proyector_chowa_volumen` | sensor (%) | Volumen actual |
-| `media_player.proyector_chowa_audio` | media_player | Estado + volumen (`volume_set`, `volume_mute`) |
+| `remote.proyector_chowa_control_remoto` | remote | Projector keys via `remote.send_command` |
+| `binary_sensor.proyector_chowa_encendido` | binary_sensor (power) | `on` when the app answers |
+| `sensor.proyector_chowa_app` | sensor | Current app or screen (attributes `window`, `volume`) |
+| `sensor.proyector_chowa_volumen` | sensor (%) | Current volume |
+| `media_player.proyector_chowa_audio` | media_player | State + volume (`volume_set`, `volume_mute`) |
 
-### Teclas de `remote.send_command`
+### `remote.send_command` keys
 
 `power`, `up`, `down`, `left`, `right`, `ok`, `back`, `home`, `menu`, `settings`, `input`,
 `vol_up`, `vol_down`, `mute`, `play_pause`, `rewind`, `forward`, `prev`, `next`, `focus_up`,
 `focus_down`
 
-Ejemplo:
+Example:
 
 ```yaml
 action: remote.send_command
@@ -103,7 +100,7 @@ data:
   command: [ok]
 ```
 
-### Tarjeta de ejemplo (universal-remote-card)
+### Example card (universal-remote-card)
 
 ```yaml
 type: custom:universal-remote-card
@@ -165,26 +162,26 @@ custom_actions:
     tap_action: {action: key, key: focus_down}
 ```
 
-## Servicios
+## Services
 
-| Servicio | Campos | Qué hace |
+| Service | Fields | What it does |
 |---|---|---|
-| `chowa.send_text` | `text` | Escribe texto en el campo enfocado (búsqueda, formularios) |
-| `chowa.send_key` | `key` | Envía una tecla por nombre (las mismas de arriba) |
-| `chowa.open_screen` | `screen` | Abre una pantalla de ajustes: `settings`, `keystone`, `keystone4`, `wifi`, `bluetooth`, `sound`, `apps`, `language`, `datetime`, `keyboard`, `about`, `developer` |
-| `chowa.launch_app` | `component` | Abre una app por su component (`paquete/.Actividad`, como devuelve `GET /api/apps`) |
+| `chowa.send_text` | `text` | Types text in the focused field (search, forms) |
+| `chowa.send_key` | `key` | Sends a key by name (same list as above) |
+| `chowa.open_screen` | `screen` | Opens a settings screen: `settings`, `keystone`, `keystone4`, `wifi`, `bluetooth`, `sound`, `apps`, `language`, `datetime`, `keyboard`, `about`, `developer` |
+| `chowa.launch_app` | `component` | Launches an app by component (`package/.Activity`, as returned by `GET /api/apps`) |
 
-## Notas
+## Notes
 
-- Si el proyector se apaga, las entidades quedan `unavailable` (no hay forma de leer el estado
-  mientras está dormido); al volver, el coordinador reintenta en el próximo ciclo.
-- El sensor de app puede quedar `unknown` si `dumpsys window` del sistema no devuelve una ventana
-  con foco (por ejemplo tras un ANR del launcher); no es un fallo de la integración.
-- Las rutas son las de la app chowa-remote v1.0.0 (`/api/status`, `/api/key`, `/api/focus`,
-  `/api/volume`, `/api/text`, `/api/open`, `/api/launch`, `/api/apps`).
+- When the projector is off the entities become `unavailable` (there is no way to read the state while
+  it sleeps); the coordinator retries on the next cycle once it is back.
+- The app sensor can stay `unknown` if the system's `dumpsys window` does not return a focused window
+  (for example after a launcher ANR). It is not an integration failure.
+- Endpoints match chowa-remote v1.0.0 (`/api/status`, `/api/key`, `/api/focus`, `/api/volume`,
+  `/api/text`, `/api/open`, `/api/launch`, `/api/apps`).
 
-## Créditos y licencia
+## Credits and license
 
-- **chowa-remote** es de [aguara-guazu](https://github.com/aguara-guazu/-chowa-p8-virtual-remote).
-  Este repo no la incluye; el repo de la app no declara licencia, así que se usa desde su release.
-- Esta integración es código propio, bajo licencia MIT (ver `LICENSE`).
+- **chowa-remote** is by [aguara-guazu](https://github.com/aguara-guazu/-chowa-p8-virtual-remote).
+  This repo does not include it; the app repo declares no license, so it is used from its release.
+- This integration is original code under the MIT license (see `LICENSE`).

@@ -1,12 +1,16 @@
 {
   "domain": "chowa",
   "name": "Chowa Projector",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "config_flow": true,
   "documentation": "https://github.com/smracinghome/ha-chowa",
   "iot_class": "local_polling",
   "requirements": [],
-  "codeowners": [],
+  "codeowners": [
+    "@smracinghome"
+  ],
   "integration_type": "device",
-  "issue_tracker": "https://github.com/smracinghome/ha-chowa/issues"
+  "issue_tracker": "https://github.com/smracinghome/ha-chowa/issues",
+  "dependencies": [],
+  "after_dependencies": []
 }

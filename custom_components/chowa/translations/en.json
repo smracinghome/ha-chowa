@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Chowa Projector",
+        "description": "IP and port of the Chowa web control (chowa-remote).",
+        "data": {
+          "host": "Projector IP",
+          "port": "Port (8765)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the web control at this IP and port."
+    },
+    "abort": {
+      "already_configured": "This projector is already configured."
+    }
+  }
+}

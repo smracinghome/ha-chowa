@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Proyector Chowa",
+        "description": "IP y puerto del control web de Chowa (chowa-remote).",
+        "data": {
+          "host": "IP del proyector",
+          "port": "Puerto (8765)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se puede conectar al control web en esa IP y puerto."
+    },
+    "abort": {
+      "already_configured": "Este proyector ya esta configurado."
+    }
+  }
+}

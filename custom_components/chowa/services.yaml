@@ -1,0 +1,41 @@
+send_text:
+  name: Enviar texto
+  description: Escribe texto en el campo enfocado del proyector (busqueda, formularios).
+  fields:
+    text:
+      name: Texto
+      description: Texto a escribir.
+      required: true
+      selector:
+        text:
+
+send_key:
+  name: Enviar tecla
+  description: Envia una tecla al proyector (up, down, left, right, ok, back, home, menu, settings, input, vol_up, vol_down, mute, power, play_pause, rewind, forward, prev, next, focus_up, focus_down).
+  fields:
+    key:
+      name: Tecla
+      description: Nombre de la tecla.
+      required: true
+      selector:
+        text:
+
+open_screen:
+  name: Abrir pantalla de ajustes
+  description: Abre una pantalla de ajustes del proyector (settings, keystone, wifi, bluetooth, sound, apps, language, datetime, keyboard, about, developer).
+  fields:
+    screen:
+      name: Pantalla
+      required: true
+      selector:
+        text:
+
+launch_app:
+  name: Abrir aplicacion
+  description: Abre una aplicacion por su component (paquete/.Actividad), tal como lo devuelve GET /api/apps.
+  fields:
+    component:
+      name: Component
+      required: true
+      selector:
+        text:

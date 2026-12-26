@@ -1,0 +1,11 @@
+{
+  "domain": "chowa",
+  "name": "Chowa Projector",
+  "version": "0.2.0",
+  "config_flow": true,
+  "documentation": "https://github.com/TU-USUARIO/ha-chowa",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "codeowners": [],
+  "integration_type": "device"
+}

@@ -1,5 +1,9 @@
 # Chowa Projector (Home Assistant)
 
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=smracinghome&repository=ha-chowa&category=integration)
+
+
+
 [Español](README.es.md) · English
 
 Home Assistant integration to control **Chowa** Android projectors running the

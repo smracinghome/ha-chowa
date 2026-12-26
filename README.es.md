@@ -1,5 +1,9 @@
 # Chowa Projector (Home Assistant)
 
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=smracinghome&repository=ha-chowa&category=integration)
+
+
+
 Integración para Home Assistant que controla proyectores **Chowa** con Android que corren la app
 [chowa-remote](https://github.com/aguara-guazu/-chowa-p8-virtual-remote): un servidor HTTP local
 (puerto 8765) que inyecta las teclas del control en el receptor IR del propio proyector.
